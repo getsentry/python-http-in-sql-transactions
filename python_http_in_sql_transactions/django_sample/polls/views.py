@@ -1,0 +1,71 @@
+from django.db.models import F
+from django.http import HttpResponseRedirect
+from django.shortcuts import render, get_object_or_404
+from django.urls import reverse
+from django.views import generic
+
+from .models import Choice, Question
+
+from django.db import transaction
+import requests
+
+
+class IndexView(generic.ListView):
+    template_name = "index.html"
+    context_object_name = "latest_question_list"
+
+    @transaction.atomic
+    def get_queryset(self):
+        """Return the last five published questions."""
+        requests.get("https://www.example.com")
+        return Question.objects.order_by("-pub_date")[:5]
+
+# class IndexView(generic.ListView):
+#     template_name = "index.html"
+#     context_object_name = "latest_question_list"
+
+#     def _table(self) -> str:
+#         # avoid hard-coding the table name
+#         return Question._meta.db_table
+
+#     def get_queryset(self):
+#         # RawQuerySet (low-level SQL). Still returns Question instances.
+#         sql = f"""
+#             SELECT id, question_text, pub_date
+#             FROM {self._table}
+#             ORDER BY pub_date DESC
+#             LIMIT %s
+#         """
+#         return Question.objects.raw(sql, [5])
+
+class DetailView(generic.DetailView):
+    model = Question
+    template_name = "detail.html"
+
+
+class ResultsView(generic.DetailView):
+    model = Question
+    template_name = "results.html"
+
+
+def vote(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    try:
+        selected_choice = question.choice_set.get(pk=request.POST["choice"])
+    except (KeyError, Choice.DoesNotExist):
+        # Redisplay the question voting form.
+        return render(
+            request,
+            "detail.html",
+            {
+                "question": question,
+                "error_message": "You didn't select a choice.",
+            },
+        )
+    else:
+        selected_choice.votes = F("votes") + 1
+        selected_choice.save()
+        # Always return an HttpResponseRedirect after successfully dealing
+        # with POST data. This prevents data from being posted twice if a
+        # user hits the Back button.
+        return HttpResponseRedirect(reverse("polls:results", args=(question.id,)))

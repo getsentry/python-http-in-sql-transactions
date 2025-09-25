@@ -1,0 +1,27 @@
+[project]
+name = "python_http_in_sql_transactions"
+description = "Checking span instrumentation for database transactions in SQL and MongoDB frameworks supported by the Sentry Python SDK."
+version = "0.1.0"
+authors = [
+    { name = "Alexander Alderman Webb", email = "alexander.webb@sentry.io" }
+]
+dependencies = [
+    "pymongo",
+    "sentry_sdk",
+    "asyncpg",
+    "sqlalchemy",
+
+    "requests",
+
+    "psycopg2",
+    "mockupdb"
+]
+
+[build-system]
+build-backend = "flit_core.buildapi"
+requires = ["flit_core >=3.2,<4"]
+
+[project.scripts]
+asyncpg = "python_http_in_sql_transactions.asyncpg_sample:main"
+pymongo = "python_http_in_sql_transactions.pymongo_sample:main"
+sqlalchemy = "python_http_in_sql_transactions.sqlalchemy_sample:main"
